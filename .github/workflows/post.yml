@@ -1,0 +1,28 @@
+name: auto-post
+on:
+  schedule:
+    - cron: "17 0 * * 1,4" # 월·목 09:17 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: auto-post
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 test_auto_post.py
+      - run: python3 auto_post.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - run: |
+          git add _posts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "post: $(TZ=Asia/Seoul date +%F)"
+          git push
+          # GITHUB_TOKEN 으로 push 하면 Pages 가 자동 빌드되지 않아 직접 요청한다
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
