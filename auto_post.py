@@ -10,11 +10,15 @@ import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 
+# 발행 순서대로 돈다. 한 회사가 연달아 나오지 않게 섞어 둠. 본문 전체를 주는 피드만 쓸 수 있다.
 FEEDS = [
     ("데이터 엔지니어링", "https://aws.amazon.com/blogs/big-data/feed/"),
+    ("보안", "https://www.microsoft.com/en-us/security/blog/feed/"),
     ("AI·LLM", "https://aws.amazon.com/blogs/machine-learning/feed/"),
-    ("클라우드", "https://cloudblog.withgoogle.com/rss/"),
+    ("클라우드", "https://azure.microsoft.com/en-us/blog/feed/"),
+    ("데이터 엔지니어링", "https://netflixtechblog.com/feed"),
     ("보안", "https://aws.amazon.com/blogs/security/feed/"),
+    ("클라우드", "https://cloudblog.withgoogle.com/rss/"),
 ]
 POSTS = pathlib.Path(__file__).parent / "_posts"
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
