@@ -1,2 +1,5 @@
 __pycache__/
 _site/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
