@@ -25,4 +25,13 @@ assert "3.2" in a.keeps_facts(draft, draft.replace("3.2배", "세 배"))
 assert "Glue" in a.keeps_facts(draft, draft.replace("Glue", "글루"))
 assert "길이" in a.keeps_facts(draft, draft[: len(draft) // 2] + " AWS Glue 5.0 3.2")
 assert "humanize-korean" in a.humanize_prompt("제목", "본문") and "A-1" in a.humanize_prompt("제목", "본문")
+
+# 영문 이름: 음차하기 쉬운 제품명만 뽑아 윤문에 '되돌릴 이름'으로 넘긴다
+src = "SoftwareOK ships Q-Dir and DesktopOK. Microsoft found a RAT using 7-Zip over 30d. SoftwareOK"
+got = a.names(src)
+assert {"SoftwareOK", "Q-Dir", "DesktopOK", "7-Zip"} <= set(got) and got[0] == "SoftwareOK", got
+assert not {"Microsoft", "RAT", "30d"} & set(got), got
+assert "SoftwareOK" in a.humanize_prompt("t", "b", got) and "되돌린다" in a.humanize_prompt("t", "b", got)
+assert "되돌린다" not in a.humanize_prompt("t", "b")
+assert "음차하지 않는다" in a.write_prompt(items[0])
 print("ok")
