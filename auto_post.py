@@ -7,6 +7,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -93,11 +94,17 @@ def write_with_gemini(item):
                          "generationConfig": {"responseMimeType": "application/json"}}).encode(),
         headers={"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]},
     )
-    try:
-        with urllib.request.urlopen(req, timeout=180) as r:
-            out = json.loads(json.load(r)["candidates"][0]["content"]["parts"][0]["text"])
-    except urllib.error.HTTPError as e:  # 거절 이유는 응답 본문에 있다(키 값은 들어 있지 않음)
-        sys.exit(f"Gemini 응답 {e.code}: {e.read()[:400].decode(errors='replace')}")
+    for attempt in range(1, 4):  # 503(과부하)·429(한도)는 잠깐 뒤 풀리는 일이 많다 → 최대 3번
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                out = json.loads(json.load(r)["candidates"][0]["content"]["parts"][0]["text"])
+            break
+        except urllib.error.HTTPError as e:  # 거절 이유는 응답 본문에 있다(키 값은 들어 있지 않음)
+            reason = f"Gemini 응답 {e.code}: {e.read()[:400].decode(errors='replace')}"
+            if e.code not in (429, 503) or attempt == 3:
+                sys.exit(reason)
+            print(f"{reason[:80]}… {attempt}번째 실패, {60 * attempt}초 뒤 다시", file=sys.stderr)
+            time.sleep(60 * attempt)
     if not out["title"].strip() or len(out["body"]) < 600:
         sys.exit("답이 너무 짧아 발행하지 않음")
     return out["title"].strip(), out["body"]
