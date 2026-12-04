@@ -24,6 +24,8 @@ FEEDS = [
 ]
 POSTS = pathlib.Path(__file__).parent / "_posts"
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+# 최신 모델(-latest)은 요청이 몰려 503 이 잦다(2026-12-04 실측 3번 연속) → 그때 쓸 예비 모델
+FALLBACK_MODELS = ["gemini-3.5-flash"]
 CONTENT = "{http://purl.org/rss/1.0/modules/content/}encoded"
 NOTICE = "※ 공개된 원문을 바탕으로 자동 작성·발행한 글이며, 사람이 사전에 검토하지 않았습니다. 정확한 내용은 원문을 확인하세요."
 
@@ -94,17 +96,28 @@ def write_with_gemini(item):
                          "generationConfig": {"responseMimeType": "application/json"}}).encode(),
         headers={"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]},
     )
-    for attempt in range(1, 4):  # 503(과부하)·429(한도)는 잠깐 뒤 풀리는 일이 많다 → 최대 3번
-        try:
-            with urllib.request.urlopen(req, timeout=180) as r:
-                out = json.loads(json.load(r)["candidates"][0]["content"]["parts"][0]["text"])
+    models = [MODEL] + [m for m in FALLBACK_MODELS if m != MODEL]
+    out = None
+    for model in models:
+        req.full_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        for attempt in range(1, 4):  # 503(과부하)·429(한도)는 잠깐 뒤 풀리는 일이 많다 → 모델마다 최대 3번
+            try:
+                with urllib.request.urlopen(req, timeout=180) as r:
+                    out = json.loads(json.load(r)["candidates"][0]["content"]["parts"][0]["text"])
+                break
+            except urllib.error.HTTPError as e:  # 거절 이유는 응답 본문에 있다(키 값은 들어 있지 않음)
+                reason = f"Gemini {model} 응답 {e.code}: {e.read()[:400].decode(errors='replace')}"
+                if e.code not in (429, 503):
+                    sys.exit(reason)
+                if attempt == 3:
+                    if model == models[-1]:
+                        sys.exit(reason)
+                    print(f"{reason[:90]}… 3번 다 실패, 다음 모델로", file=sys.stderr)
+                    break
+                print(f"{reason[:90]}… {attempt}번째 실패, {60 * attempt}초 뒤 다시", file=sys.stderr)
+                time.sleep(60 * attempt)
+        if out is not None:
             break
-        except urllib.error.HTTPError as e:  # 거절 이유는 응답 본문에 있다(키 값은 들어 있지 않음)
-            reason = f"Gemini 응답 {e.code}: {e.read()[:400].decode(errors='replace')}"
-            if e.code not in (429, 503) or attempt == 3:
-                sys.exit(reason)
-            print(f"{reason[:80]}… {attempt}번째 실패, {60 * attempt}초 뒤 다시", file=sys.stderr)
-            time.sleep(60 * attempt)
     if not out["title"].strip() or len(out["body"]) < 600:
         sys.exit("답이 너무 짧아 발행하지 않음")
     return out["title"].strip(), out["body"]
