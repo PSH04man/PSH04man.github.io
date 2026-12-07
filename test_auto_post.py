@@ -49,4 +49,15 @@ def fake_urlopen(req, timeout):
     return io.BytesIO(json.dumps(body).encode())
 a.urllib.request.urlopen = fake_urlopen
 assert a.ask_gemini("p") == {"title": "t"} and len(calls) == 3, calls
+
+# 같은 날 두 번째 실행: 오늘(KST) 글이 이미 있으면 피드도 안 보고 끝낸다 — 글이 두 개 올라가지 않게
+import pathlib, tempfile
+tmp = pathlib.Path(tempfile.mkdtemp())
+today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+(tmp / f"{today}-x.md").write_text("---\nsource_url: \"https://x.test/old\"\n---\n", encoding="utf-8")
+a.POSTS = tmp
+def no_fetch(url):
+    raise AssertionError("오늘 글이 있는데 피드를 읽음")
+a.fetch = no_fetch
+assert a.main(False) is None
 print("ok")

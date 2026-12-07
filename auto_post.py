@@ -198,9 +198,12 @@ def ask_gemini(prompt):
 
 def main(dry_run):
     POSTS.mkdir(exist_ok=True)
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
+    if not dry_run and any(POSTS.glob(f"{now.date().isoformat()}-*.md")):  # 같은 날 다시 실행(post.yml 두 번째 시각)
+        print("오늘 글이 이미 있음 — 건너뜀")
+        return
     posts = [p.read_text(encoding="utf-8") for p in POSTS.glob("*.md")]
     used = {json.loads(m) for t in posts for m in re.findall(r"^source_url: (.*)$", t, re.M)}
-    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
     start = len(posts) % len(FEEDS)  # 분야를 돌아가며
     for category, feed in FEEDS[start:] + FEEDS[:start]:
         try:
