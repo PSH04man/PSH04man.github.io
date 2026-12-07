@@ -4,9 +4,8 @@ title: "AWS Quick 및 Kiro 사용 분석을 위한 오픈소스 데이터 파이
 date: 2026-12-07
 categories: ["AI·LLM"]
 source_url: "https://aws.amazon.com/blogs/machine-learning/monitor-aws-quick-and-kiro-usage-and-adoption-across-your-organization/"
+description: "AWS가 Quick·Kiro 사용 로그를 S3·Athena·Glue로 모아 대시보드로 보는 오픈소스 스크립트를 내놨다. 팀별 사용 시간과 비용 배분을 볼 수 있다."
 ---
-
-> ※ 공개된 원문을 바탕으로 자동 작성·발행한 글이며, 사람이 사전에 검토하지 않았습니다. 정확한 내용은 원문을 확인하세요.
 
 ## 무슨 발표인가
 
@@ -35,3 +34,5 @@ source_url: "https://aws.amazon.com/blogs/machine-learning/monitor-aws-quick-and
 ---
 
 원문: [Monitor AWS Quick and Kiro usage and adoption across your organization](https://aws.amazon.com/blogs/machine-learning/monitor-aws-quick-and-kiro-usage-and-adoption-across-your-organization/)
+
+<p class="post-notice">※ 공개된 원문을 바탕으로 자동 작성·발행한 글이며, 사람이 사전에 검토하지 않았습니다. 정확한 내용은 원문을 확인하세요.</p>
