@@ -7,8 +7,6 @@ source_url: "https://www.microsoft.com/en-us/security/blog/2026/12/02/unpacking-
 description: "SoftwareOK의 공식 배포 채널이 변조돼 Q-Dir·DesktopOK 설치 파일로 파이썬 RAT과 네이티브 백도어가 퍼졌다. 프로그램만 지워서는 흔적이 남는다."
 ---
 
-> ※ 공개된 원문을 바탕으로 자동 작성·발행한 글이며, 사람이 사전에 검토하지 않았습니다. 정확한 내용은 원문을 확인하세요.
-
 ## 무슨 발표인가
 마이크로소프트 위협 인텔리전스에서 널리 사용되는 유틸리티 소프트웨어 개발사인 소프트웨어오케이의 공급망 침해 정황과 악성코드 공격 체인을 분석하여 발표했습니다. 침해 대상이 된 프로그램은 파일 관리 도구인 큐디르와 바탕화면 아이콘 배치를 관리하는 데스크톱오케이입니다. 공격자들은 해당 개발사의 공식 다운로드 및 업데이트 채널에 존재하는 설치 프로그램과 업데이트 파일을 변조하여 정상적인 업데이트 경로를 이용하는 사용자들을 공격에 노출시켰습니다.
 
@@ -33,3 +31,5 @@ description: "SoftwareOK의 공식 배포 채널이 변조돼 Q-Dir·DesktopOK �
 ---
 
 원문: [Unpacking the SoftwareOK attack chain: A Python RAT and native backdoor](https://www.microsoft.com/en-us/security/blog/2026/12/02/unpacking-the-softwareok-attack-chain-a-python-rat-and-native-backdoor/)
+
+<p class="post-notice">※ 공개된 원문을 바탕으로 자동 작성·발행한 글이며, 사람이 사전에 검토하지 않았습니다. 정확한 내용은 원문을 확인하세요.</p>

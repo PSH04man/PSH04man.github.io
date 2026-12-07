@@ -17,6 +17,9 @@ assert "[a]" not in bad.replace("\\[", "")
 
 post = a.render("보안", items[0], '따옴표 " 제목', "## 본문", "2026-11-30")
 assert 'source_url: "https://x.test/a"' in post and a.NOTICE in post
+# 자동 작성 안내는 글 맨 아래(원문 링크 다음)에 작게
+assert "> " + a.NOTICE not in post and post.index("원문:") < post.index(a.NOTICE), post
+assert f'<p class="post-notice">{a.NOTICE}</p>' in post
 
 # 윤문 검사: 숫자·영문 이름이 빠지거나 길이가 크게 변하면 버린다
 draft = "AWS가 Glue 5.0을 내놨다. 처리 속도는 3.2배 빨라졌다고 밝혔다. " * 3

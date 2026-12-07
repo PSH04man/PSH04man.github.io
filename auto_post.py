@@ -69,8 +69,9 @@ def render(category, item, title, body, day, summary=""):
         "categories: " + json.dumps([category], ensure_ascii=False),
         "source_url: " + json.dumps(url),
     ] + (["description: " + json.dumps(summary, ensure_ascii=False)] if summary else []) + ["---"])
-    return (f"{head}\n\n> {NOTICE}\n\n{safe(body).strip()}\n\n---\n\n"
-            f"원문: [{safe(item['title']).replace(']', chr(92) + ']')}]({url})\n")
+    return (f"{head}\n\n{safe(body).strip()}\n\n---\n\n"
+            f"원문: [{safe(item['title']).replace(']', chr(92) + ']')}]({url})\n\n"
+            f'<p class="post-notice">{NOTICE}</p>\n')
 
 
 def fetch(url):
