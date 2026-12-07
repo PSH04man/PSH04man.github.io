@@ -4,6 +4,7 @@ title: "AI 에이전트와 통합 SOC 중심의 마이크로소프트 보안 업
 date: 2026-12-05
 categories: ["보안"]
 source_url: "https://www.microsoft.com/en-us/security/blog/2026/12/03/whats-new-in-microsoft-security-december-2026/"
+description: "Microsoft가 Perception·Defender·Intune·Entra에 보안 운영용 AI 에이전트를 넣고, 사내 로컬 AI 에이전트를 통제하는 기능을 함께 내놨다. 대부분은 프리뷰다."
 ---
 
 > ※ 공개된 원문을 바탕으로 자동 작성·발행한 글이며, 사람이 사전에 검토하지 않았습니다. 정확한 내용은 원문을 확인하세요.

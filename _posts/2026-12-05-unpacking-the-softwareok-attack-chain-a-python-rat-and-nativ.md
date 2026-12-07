@@ -4,6 +4,7 @@ title: "SoftwareOK 공급망 침해와 파이썬 RAT 및 네이티브 백도어 
 date: 2026-12-05
 categories: ["보안"]
 source_url: "https://www.microsoft.com/en-us/security/blog/2026/12/02/unpacking-the-softwareok-attack-chain-a-python-rat-and-native-backdoor/"
+description: "SoftwareOK의 공식 배포 채널이 변조돼 Q-Dir·DesktopOK 설치 파일로 파이썬 RAT과 네이티브 백도어가 퍼졌다. 프로그램만 지워서는 흔적이 남는다."
 ---
 
 > ※ 공개된 원문을 바탕으로 자동 작성·발행한 글이며, 사람이 사전에 검토하지 않았습니다. 정확한 내용은 원문을 확인하세요.

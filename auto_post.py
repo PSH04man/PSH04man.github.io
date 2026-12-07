@@ -59,16 +59,16 @@ def safe(md):
     return re.sub(r"\{(?=[{%:])", "{ ", md)
 
 
-def render(category, item, title, body, day):
+def render(category, item, title, body, day, summary=""):
     url = re.sub(r'[\s<>()"]', lambda m: "%%%02X" % ord(m[0]), item["url"])
+    summary = " ".join(re.sub(r"[{}<>]", "", summary).split())[:160]
     head = "\n".join([
         "---", "layout: post",
         "title: " + json.dumps(re.sub(r"[{}<>]", "", title), ensure_ascii=False),
         f"date: {day}",
         "categories: " + json.dumps([category], ensure_ascii=False),
         "source_url: " + json.dumps(url),
-        "---",
-    ])
+    ] + (["description: " + json.dumps(summary, ensure_ascii=False)] if summary else []) + ["---"])
     return (f"{head}\n\n> {NOTICE}\n\n{safe(body).strip()}\n\n---\n\n"
             f"원문: [{safe(item['title']).replace(']', chr(92) + ']')}]({url})\n")
 
@@ -90,7 +90,8 @@ def write_prompt(item):
         "- 굵은 글씨·이모지·불릿 나열을 쓰지 않고 문단 산문으로 쓴다.\n"
         "- 회사·제품·도구·악성코드 이름은 원문의 영어 표기 그대로 쓴다. 한글로 음차하지 않는다"
         "(SoftwareOK 를 '소프트웨어오케이', 7-Zip 을 '7집'으로 쓰지 않는다).\n"
-        'JSON 으로만 답한다: {"title": "...", "body": "마크다운"}\n\n'
+        "- summary 는 글 목록에 보일 한두 문장(80자 안팎)이다. 무엇이 나왔고 왜 볼 만한지 쓴다.\n"
+        'JSON 으로만 답한다: {"title": "...", "summary": "...", "body": "마크다운"}\n\n'
         f"<원문>\n제목: {item['title']}\n{item['text'][:15000]}\n</원문>"
     )
 
@@ -148,6 +149,7 @@ def write_with_gemini(item):
     if not out["title"].strip() or len(out["body"]) < 600:
         sys.exit("답이 너무 짧아 발행하지 않음")
     title, body = out["title"].strip(), out["body"]
+    summary = str(out.get("summary") or "")  # 목록 요약(윤문 대상 아님)
     keep = names(item["title"] + " " + item["text"][:15000])  # 초안이 본 범위에서만
     try:  # 윤문은 덤이다. 실패하거나 사실을 건드리면 초안을 그대로 쓴다
         h = ask_gemini(humanize_prompt(title, body, keep))
@@ -156,10 +158,10 @@ def write_with_gemini(item):
             print("윤문 버림 —", problem, file=sys.stderr)
         else:
             print("윤문 적용", file=sys.stderr)
-            return h["title"].strip(), h["body"]
+            return h["title"].strip(), h["body"], summary
     except (SystemExit, KeyError, TypeError, ValueError) as e:
         print("윤문 실패, 초안 사용 —", e, file=sys.stderr)
-    return title, body
+    return title, body, summary
 
 
 def ask_gemini(prompt):
@@ -216,11 +218,11 @@ def main(dry_run):
         if dry_run:
             print(category, item["date"].date(), len(item["text"]), item["title"], item["url"], sep=" | ")
             return
-        title, body = write_with_gemini(item)
+        title, body, summary = write_with_gemini(item)
         day = now.date().isoformat()
         slug = re.sub(r"[^a-z0-9]+", "-", item["url"].rstrip("/").split("/")[-1].lower()).strip("-")[:60]
         path = POSTS / f"{day}-{slug or 'post'}.md"
-        path.write_text(render(category, item, title, body, day), encoding="utf-8", newline="\n")
+        path.write_text(render(category, item, title, body, day, summary), encoding="utf-8", newline="\n")
         print("작성:", path.name)
         return
     sys.exit("쓸 만한 새 글이 없음")

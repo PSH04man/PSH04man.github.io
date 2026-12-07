@@ -35,6 +35,16 @@ assert "SoftwareOK" in a.humanize_prompt("t", "b", got) and "되돌린다" in a.
 assert "되돌린다" not in a.humanize_prompt("t", "b")
 assert "음차하지 않는다" in a.write_prompt(items[0])
 
+# 목록 요약: 초안이 준 summary 를 description 으로 싣는다(없으면 줄을 안 쓴다 → 목록은 첫 문단으로)
+assert '"summary"' in a.write_prompt(items[0])
+post = a.render("보안", items[0], "제목", "## 본문", "2026-11-30", '요약 {{ x }} <b>  두 줄\n끝')
+assert 'description: "요약 x b 두 줄 끝"' in post, post
+assert "description:" not in a.render("보안", items[0], "제목", "## 본문", "2026-11-30")
+real_ask = a.ask_gemini
+a.ask_gemini = lambda p: {"title": "제목", "body": "가" * 700, "summary": "한 줄 요약"}
+assert a.write_with_gemini(items[0])[2] == "한 줄 요약"
+a.ask_gemini = real_ask
+
 # 응답 없음(시간 초과)도 503처럼 잠깐 뒤 다시 묻는다 — 12-07 예비 모델이 180초 무응답으로 멈춘 일
 import io, json, urllib.error
 getattr(a.os, "environ").setdefault("GEMINI_API_KEY", "test")
