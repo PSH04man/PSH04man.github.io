@@ -182,13 +182,15 @@ def ask_gemini(prompt):
                 reason = f"Gemini {model} 응답 {e.code}: {e.read()[:400].decode(errors='replace')}"
                 if e.code not in (429, 503):
                     sys.exit(reason)
-                if attempt == 3:
-                    if model == models[-1]:
-                        sys.exit(reason)
-                    print(f"{reason[:90]}… 3번 다 실패, 다음 모델로", file=sys.stderr)
-                    break
-                print(f"{reason[:90]}… {attempt}번째 실패, {60 * attempt}초 뒤 다시", file=sys.stderr)
-                time.sleep(60 * attempt)
+            except (urllib.error.URLError, TimeoutError) as e:  # 응답 없음(시간 초과)·연결 끊김도 과부하처럼 다시 묻는다
+                reason = f"Gemini {model} 응답 없음: {e}"
+            if attempt == 3:
+                if model == models[-1]:
+                    sys.exit(reason)
+                print(f"{reason[:90]}… 3번 다 실패, 다음 모델로", file=sys.stderr)
+                break
+            print(f"{reason[:90]}… {attempt}번째 실패, {60 * attempt}초 뒤 다시", file=sys.stderr)
+            time.sleep(60 * attempt)
         if out is not None:
             break
     return out

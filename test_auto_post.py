@@ -34,4 +34,19 @@ assert not {"Microsoft", "RAT", "30d"} & set(got), got
 assert "SoftwareOK" in a.humanize_prompt("t", "b", got) and "되돌린다" in a.humanize_prompt("t", "b", got)
 assert "되돌린다" not in a.humanize_prompt("t", "b")
 assert "음차하지 않는다" in a.write_prompt(items[0])
+
+# 응답 없음(시간 초과)도 503처럼 잠깐 뒤 다시 묻는다 — 12-07 예비 모델이 180초 무응답으로 멈춘 일
+import io, json, urllib.error
+getattr(a.os, "environ").setdefault("GEMINI_API_KEY", "test")
+calls, a.time.sleep = [], lambda s: None
+def fake_urlopen(req, timeout):
+    calls.append(req.full_url)
+    if len(calls) == 1:
+        raise TimeoutError("The read operation timed out")
+    if len(calls) == 2:
+        raise urllib.error.URLError(TimeoutError("timed out"))
+    body = {"candidates": [{"content": {"parts": [{"text": json.dumps({"title": "t"})}]}}]}
+    return io.BytesIO(json.dumps(body).encode())
+a.urllib.request.urlopen = fake_urlopen
+assert a.ask_gemini("p") == {"title": "t"} and len(calls) == 3, calls
 print("ok")
