@@ -1,0 +1,22 @@
+---
+layout: default
+---
+{%- comment -%} minima 2.5 home.html을 한국어로: 분야·날짜, 제목, 첫 문단 요약, RSS 문구 {%- endcomment -%}
+<div class="home">
+  {{ content }}
+  {%- if site.posts.size > 0 -%}
+    <h2 class="post-list-heading">최근 글</h2>
+    <ul class="post-list">
+      {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
+      {%- for post in site.posts -%}
+      {%- assign parts = post.content | split: "</h2>" -%}
+      <li>
+        <span class="post-meta">{% for c in post.categories %}<span class="post-category">{{ c }}</span>{% endfor %}{{ post.date | date: date_format }}</span>
+        <h3><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+        <p class="post-excerpt">{{ parts[1] | split: "<h2" | first | strip_html | strip | truncate: 120, "…" }}</p>
+      </li>
+      {%- endfor -%}
+    </ul>
+    <p class="rss-subscribe"><a href="{{ "/feed.xml" | relative_url }}">RSS로 구독하기</a></p>
+  {%- endif -%}
+</div>

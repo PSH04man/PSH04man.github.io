@@ -1,0 +1,34 @@
+---
+---
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+@import "minima";
+/* 한국어 다듬기 — minima 기본값 위에 덮는다 */
+body {
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  word-break: keep-all;          /* 단어 중간에서 줄이 끊기지 않게 */
+  overflow-wrap: break-word;     /* 긴 주소는 그래도 접는다 */
+  color: #222;
+}
+.site-header { border-top: 0; }
+.site-title, .site-title:visited { font-weight: 700; letter-spacing: -0.5px; color: #111; }
+.post-title, .post-content h2 { letter-spacing: -0.5px; font-weight: 700; }
+.post-title { font-size: 34px; line-height: 1.3; }
+.post-content { line-height: 1.8; }
+
+/* 자동 작성 안내 상자: 기울임 대신 옅은 바탕 */
+.post-content blockquote {
+  font-style: normal; letter-spacing: normal; font-size: 14px; color: #555;
+  background: #f5f6f8; border-left: 3px solid #c8cdd5; border-radius: 4px; padding: 10px 14px;
+}
+
+/* 글 목록: 분야 + 날짜, 제목, 첫 문단 요약 */
+.post-list-heading { font-size: 20px; font-weight: 700; margin-top: 8px; }
+.post-list > li { margin-bottom: 0; padding: 18px 0; border-bottom: 1px solid #eee; }
+.post-list h3 { margin: 4px 0 6px; font-size: 21px; line-height: 1.4; }
+.post-link, .post-link:visited { color: #111; font-weight: 700; }
+.post-link:hover { color: #2a7ae2; text-decoration: none; }
+.post-category { display: inline-block; font-size: 12px; line-height: 1.6; padding: 0 8px; margin-right: 8px; border-radius: 10px; background: #eef3fd; color: #2a5fb0; }
+.post-excerpt { margin: 0; color: #555; font-size: 15px; line-height: 1.7; }
+.rss-subscribe { margin-top: 18px; font-size: 14px; }
+
+.footer-note { margin: 0; font-size: 14px; color: #828282; }
